@@ -6,7 +6,8 @@ status: "in-progress"
 tags: ["propulsion", "liquid rockets", "regenerative cooling", "additive manufacturing", "Python"]
 image: "regen-engine-hero.jpg"
 draft: false
-role: "Combustion chamber sizing math, preliminary CAD, and the injector plate design, on a multi-engineer CU SRL team"
+role: "Combustion chamber sizing math, the thrust chamber CAD, cooling analysis and the injector plate, on a multi-engineer CU SRL team"
+results: "Current design point (as built in CAD): 350 psia chamber pressure, O/F 1.8, throat Ø58.86 mm, expansion ratio 4.59, L* 39.9 in, a 79% Rao bell, and a 127.7 mm jacket OD inside the 6 in limit. In design; not yet manufactured or hot-fired."
 ---
 
 ## Overview
@@ -22,7 +23,7 @@ I had already completed a simpler version of this for the taipan engine, so i ju
 
 <div class="stat-strip">
 <div><span class="stat-value">2,000 lbf</span><span class="stat-label">Thrust, fixed</span></div>
-<div><span class="stat-value">500 psia</span><span class="stat-label">Chamber pressure</span></div>
+<div><span class="stat-value">500 psia</span><span class="stat-label">Trade-study chamber pressure</span></div>
 <div><span class="stat-value">1.8</span><span class="stat-label">O/F, LOX / RP-1</span></div>
 <div><span class="stat-value">52</span><span class="stat-label">Cases: 4 nozzles × 13 expansion ratios</span></div>
 <div><span class="stat-value">6</span><span class="stat-label">Pass/fail constraints per case</span></div>
@@ -637,6 +638,28 @@ plt.show()
 plt.close(fig)
 ```
 
+## Current design point
+
+The trade study set the method; the numbers the CAD is built to now come from the engine design spreadsheet. The chamber pressure came down to 350 psia (the requirement allows up to 500 psig sustained), and the throat was resized when the liner wall changed for heat transfer.
+
+<div class="stat-strip">
+<div><span class="stat-value">350 psia</span><span class="stat-label">Chamber pressure</span></div>
+<div><span class="stat-value">Ø58.86 mm</span><span class="stat-label">Throat, as built in CAD</span></div>
+<div><span class="stat-value">4.59</span><span class="stat-label">Expansion ratio</span></div>
+<div><span class="stat-value">39.9 in</span><span class="stat-label">L*</span></div>
+<div><span class="stat-value">127.7 mm</span><span class="stat-label">Jacket OD (limit 6 in)</span></div>
+</div>
+
+| Parameter | Value |
+|---|---|
+| Propellants, O/F | LOX / RP-1, 1.8 overall (including film) |
+| Chamber diameter / contraction ratio | Ø117.71 mm / 4.0 |
+| Nozzle | 79% Rao bell, 30° initial and 8° exit angle, 45° convergent |
+| Chamber temperature (CEA) | 3,064 K |
+| Total mass flow | 3.73 kg/s (2.40 LOX, 1.33 RP-1, of which 0.28 is film) |
+| Wall | 1 mm liner, 1 mm regen channels, 3 mm closeout |
+| Requirements | ≤ 2,000 lbf, ≤ 700 psig peak, FoS 2 on yield and 2.5 on ultimate |
+
 ## Preliminary CAD and engine sizing
 
 With chamber and throat dimensions established from the performance math, I built out preliminary CAD to establish rough engine sizing: chamber length, converging/diverging section geometry, and how the regenerative cooling jacket would wrap around the chamber wall.
@@ -673,15 +696,14 @@ The September revision of the thrust chamber assembly added the TVC clevis brack
 The chamber is gimbaled for thrust vector control by two linear actuators mounted 90° apart, one per axis, each pinned to a clevis bracket printed onto the chamber wall. I sized that system end to end in one spreadsheet: kinematics, gimbal torque, actuator selection, a clearance sweep against this chamber's profile, and margins on every joint from the printed lugs to the thrust structure. The full write-up is on its own page, [Thrust Vector Control for the 2,000 lbf Regen Engine](/Portfolio/projects/regen-engine-tvc/).
 
 <div class="stat-strip">
-<div><span class="stat-value">±10.75°</span><span class="stat-label">Usable gimbal, per axis (req. ±10°)</span></div>
-<div><span class="stat-value">IMA33-RN04</span><span class="stat-label">Tolomatic linear servo, 1-stack</span></div>
-<div><span class="stat-value">+0.88</span><span class="stat-label">Continuous force margin</span></div>
-<div><span class="stat-value">25.4 mm</span><span class="stat-label">Clearance to chamber at neutral</span></div>
+<div><span class="stat-value">±7°</span><span class="stat-label">Design range per axis (metal stops 7.48°)</span></div>
+<div><span class="stat-value">LA03 1500 N</span><span class="stat-label">DAIER linear actuator, 2 off</span></div>
+<div><span class="stat-value">3.25</span><span class="stat-label">Gimbal joint min FoS (yield)</span></div>
+<div><span class="stat-value">47.7 mm</span><span class="stat-label">Clearance to chamber at neutral</span></div>
 </div>
 
 <div class="fig-grid">
 <figure class="fig"><img src="/Portfolio/images/regen-tca-front.jpg" alt="Thrust chamber assembly with the TVC clevis bracket on the chamber wall below the injector flange" loading="lazy" /></figure>
-<figure class="fig fig--chart"><img src="/Portfolio/images/tvc/tvc-layout.svg" alt="Planar TVC layout: gimbal at the origin, rear pin at 250, 100, chamber pin at 95.9, -200, actuator drawn at neutral, +10.75 and -12 degrees against the chamber profile" loading="lazy" /></figure>
 <figure class="fig fig--wide"><img src="/Portfolio/images/tvc-clevis-joint.jpg" alt="Front joint diagram: structural ring on the chamber, two-lug clevis bracket, pin in double shear, rod end ball on the pin, threaded shank with jam nut, actuator rod and body" loading="lazy" /></figure>
 </div>
 
@@ -694,7 +716,7 @@ The bracket is part of the chamber print, so its lugs are GRCop-42 and their all
 
 ## Injector plate
 
-The injector is an unlike-doublet plate printed in Inconel by an outside vendor: 24 doublet pairs in two rings, 24 fuel film-cooling holes around the edge, and an ASI port at the center. Both manifolds run at 420 psi into a 350 psi chamber, a 20% pressure drop, and the impingement angles (67.7° ox, 52.3° fuel) come out of a momentum balance so each spray fan points straight down the chamber.
+The injector is an unlike-doublet plate printed in Inconel by an outside vendor: 24 doublet pairs in two rings, 48 fuel film-cooling orifices around the edge, and an ASI port at the center. Both manifolds run at 420 psi into a 350 psi chamber, a 20% pressure drop, and the impingement angles (66.7° ox, 53.3° fuel, 60° included) come out of a momentum balance so each spray fan points straight down the chamber.
 
 The first design didn't survive the vendor's manufacturability review. It came back flagged for overhangs and trapped powder: passages and manifold roofs that would have needed supports inside the part, and cavities that couldn't drain unfused powder. We redesigned the whole plate for additive rather than patching it: a 45° overhang limit on every internal surface, gothic-arch fuel passages, triangular and conical manifold roofs, no enclosed volumes, and a topology optimization pass run against the same printer rules.
 

@@ -25,8 +25,8 @@ export const MISSIONS = [
     title: "Ghost thrust vector control",
     role: "TVC owner",
     summary:
-      "Two linear actuators, 90° apart, gimbal the engine inside a fixed test-stand envelope. Kinematics, torque, actuator selection and joint margins all run from one model.",
-    specs: [["Travel", "+10.75 / −12.0°"], ["Actuator", "IMA33-RN04"], ["Force MS", "+0.88 / +0.90"], ["Joint load", "9.0 kN"]],
+      "Two linear actuators, 90° apart, gimbal the engine through a two-axis joint inside a fixed test-stand envelope. Kinematics, loads, actuator selection, the gimbal joint and every joint margin run from one model.",
+    specs: [["Range", "±7° per axis"], ["Actuator", "DAIER LA03 1500 N"], ["Reach", "±12.25°"], ["Joint min FoS", "3.25"]],
     phases: GHOST_PHASES,
     image: "home/cut-iso.webp",
     alt: "Ghost engine render showing the TVC lugs",
@@ -35,10 +35,10 @@ export const MISSIONS = [
   {
     slug: "injector-plate-topology-optimization",
     title: "Ghost injector",
-    role: "Co-designer",
+    role: "Designer, then co-designer",
     summary:
-      "Unlike-doublet plate printed in Inconel by an outside vendor. Their DFM review drove a redesign for additive manufacturing and a topology optimization pass.",
-    specs: [["Element", "Unlike doublet"], ["Material", "Inconel AM"], ["O/F", "≈ 1.8"], ["Engine", "2,000 lbf"]],
+      "Unlike-doublet plate printed in Inconel by an outside vendor. I took it through five iterations as an individual design challenge; the vendor's DFM review then drove a team redesign for additive manufacturing.",
+    specs: [["Doublets", "24 pairs"], ["Film", "48 orifices"], ["ΔP / Pc", "20% (70 psi)"], ["Material", "Inconel AM"]],
     phases: GHOST_PHASES,
     image: "home/cut-top.webp",
     alt: "Ghost injector manifold, top view",
@@ -49,8 +49,8 @@ export const MISSIONS = [
     title: "Ghost regen engine",
     role: "Chamber & cooling",
     summary:
-      "Chamber sizing, preliminary CAD and regenerative cooling analysis for CU SRL's 2,000 lbf RP-1/LOX engine.",
-    specs: [["Thrust", "2,000 lbf"], ["Throat OD", "Ø70.9 mm"], ["Exit OD", "Ø158 mm"], ["Nozzle", "80% bell"]],
+      "Chamber sizing, thrust chamber CAD and regenerative cooling analysis for CU SRL's 2,000 lbf RP-1/LOX engine. Preliminary design review coming up.",
+    specs: [["Thrust", "2,000 lbf"], ["Pc", "350 psia"], ["Throat", "Ø58.86 mm"], ["ε", "4.59"]],
     phases: GHOST_PHASES,
     image: "home/cut-side.webp",
     alt: "Ghost regen engine, side view",
@@ -78,12 +78,13 @@ export const MISSIONS = [
     title: "DIABLO test-stand DAQ",
     role: "Firmware",
     summary:
-      "Zephyr firmware for SRL's test-stand DAQ and valve controller, on a custom STM32H743 board commanded over Ethernet.",
-    specs: [["MCU", "STM32H743"], ["RTOS", "Zephyr"], ["Link", "Ethernet"], ["Status", "Handed off"]],
+      "Zephyr firmware for SRL's test-stand DAQ and valve controller, rewritten from Rust to C, on a custom STM32H743 board commanded over Ethernet. Handed to SRL avionics in 2026.",
+    specs: [["MCU", "STM32H743"], ["RTOS", "Zephyr"], ["Language", "C"], ["On stand", "2027"]],
     phases: [
       { label: "Bring-up", state: "done" },
       { label: "Firmware", state: "done" },
       { label: "Handoff", state: "done" },
+      { label: "On stand · 2027", state: "next" },
     ] as Phase[],
     image: "test-stand-photo.jpg",
     alt: "DIABLO on the liquid test stand",

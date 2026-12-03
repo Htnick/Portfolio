@@ -1,14 +1,14 @@
 ---
 title: "DIABLO: Data Acquisition for the Liquid Test Stand"
 description: "Firmware and board bring-up for DIABLO, CU SRL's test-stand DAQ and valve controller: a custom STM32H743 board running Zephyr, commanded over Ethernet from a LabVIEW ground station."
-date: "2025-08-01"
+date: "2026-01-01"
 status: "completed"
 tags: ["avionics", "embedded", "Zephyr", "C", "DAQ", "liquid rockets"]
 image: "test-stand-photo.jpg"
 draft: false
 accent: "#4a6fa5"
 role: "Contributed to the firmware on CU SRL's DIABLO team"
-results: "The custom STM32H743 board was brought up and successfully flashed with the Zephyr firmware. The project has been handed to SRL's avionics team to finish integration."
+results: "The custom STM32H743 board was brought up and successfully flashed with the Zephyr firmware, after a rewrite from Rust to C. The project was handed to SRL's avionics team in 2026 and is expected to be up and running on the stand in 2027."
 ---
 
 ## Overview
@@ -74,6 +74,7 @@ multimeter.
 
 ## Status
 
-Completed: the board has been brought up and successfully
-flashed, and DIABLO has been handed over to SRL's avionics team to
-finish the remaining integration.
+My part is complete: the board has been brought up and successfully
+flashed, and in 2026 DIABLO was handed over to SRL's avionics team to
+finish the remaining integration. It is expected to be up and running
+on the stand in 2027.

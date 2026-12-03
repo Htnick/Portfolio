@@ -1,50 +1,72 @@
 ---
 title: "Thrust Vector Control for the 2,000 lbf Regen Engine"
-description: "Actuator sizing, mount layout and joint design for two-axis gimbal control of CU SRL's regeneratively cooled engine: ±10° per axis on two linear actuators."
+description: "Actuator sizing, mount layout, gimbal joint and joint stress for two-axis thrust vector control of CU SRL's regeneratively cooled engine Ghost: ±7° per axis on two linear actuators."
 date: "2026-09-01"
 status: "in-progress"
 tags: ["propulsion", "TVC", "mechanical design", "structures", "Excel"]
 image: "regen-tca-front.jpg"
 draft: false
-role: "Actuator sizing, kinematics, mount layout and joint analysis for the TVC system on CU SRL's regen engine"
-results: "Final layout reaches +10.75° / −12.0° (requirement ±10°) on a single-stack Tolomatic IMA33-RN04, at +0.88 continuous and +0.90 peak force margin. Every joint from the printed chamber lugs to the rear tongue passes at a 9.0 kN design load."
+role: "Owner of the TVC system on CU SRL's regen engine: requirements, kinematics, actuator sizing, mount layout, gimbal joint and joint analysis"
+results: "Current design (v2): ±7° per axis, set by the gimbal joint's metal stops at 7.48°, on two DAIER LA03 1500 N actuators that can reach ±12.25°. The gimbal joint passes every check with a minimum factor of safety of 3.25 on yield. Startup holding force and rod-end thread engagement are still open."
 ---
 
 ## Overview
 
 The 2,000 lbf RP-1/LOX [regeneratively cooled engine](/Portfolio/projects/regeneratively-cooled-engine/) is gimbaled for thrust vector control by two linear actuators mounted 90° apart, one per axis. I worked the full sizing chain: requirements, kinematics, gimbal torque, actuator selection, a clearance check of the mount layout against the chamber, and margins of safety on every joint in the load path.
 
-All of it lives in one spreadsheet. The Inputs tab holds the mount points, requirements and load assumptions, and every other tab (geometry, loads, validation, joint checks, CAD dimensions) is a formula off those inputs. Moving a pin or swapping an actuator re-runs the whole chain, which is what made the layout iterations below cheap.
+All of it lives in one spreadsheet. The Design inputs tab holds the mount points, requirements and load assumptions, and every other tab (loads, geometry, validation, stress, CAD dimensions, hardware, BOM) is a formula off those inputs. Moving a pin or swapping an actuator re-runs the whole chain, which is what made the layout iterations below cheap.
 
 <div class="stat-strip">
-<div><span class="stat-value">±10.75°</span><span class="stat-label">Usable gimbal, per axis (req. ±10°)</span></div>
-<div><span class="stat-value">IMA33-RN04</span><span class="stat-label">Single-stack linear servo</span></div>
-<div><span class="stat-value">+0.88 / +0.90</span><span class="stat-label">Force margin, continuous / peak</span></div>
-<div><span class="stat-value">9.0 kN</span><span class="stat-label">Joint design load</span></div>
-<div><span class="stat-value">291.8 mm</span><span class="stat-label">Outermost point (limit 350)</span></div>
+<div><span class="stat-value">±7°</span><span class="stat-label">Design range per axis (metal stops 7.48°)</span></div>
+<div><span class="stat-value">±12.25°</span><span class="stat-label">Actuator reach per axis</span></div>
+<div><span class="stat-value">1,500 N</span><span class="stat-label">DAIER LA03, continuous</span></div>
+<div><span class="stat-value">3.25</span><span class="stat-label">Gimbal joint min FoS (yield)</span></div>
+<div><span class="stat-value">295 mm</span><span class="stat-label">Actuator envelope (limit 342.9)</span></div>
 </div>
 
 <div class="download-card">
-<p><strong>tvc-sizing.xlsx</strong>Seven tabs: Inputs, Geometry, Loads, Validation, CAD dims, Actuators, and my original hand work. Gray CONFIRM cells are placeholders still waiting on real data.</p>
-<a class="btn" href="/Portfolio/files/tvc/tvc-sizing.xlsx" download>Download spreadsheet</a>
+<p><strong>tvc-sizing-v2.xlsx</strong>The current design: Design inputs, Constants, Loads, Geometry, Validation, Stress, Figures, Hardware, BOM, CAD dims and the actuator catalog. Amber CONFIRM cells are placeholders still waiting on real data.</p>
+<a class="btn" href="/Portfolio/files/tvc/tvc-sizing-v2.xlsx" download>Download spreadsheet (v2)</a>
 </div>
+
+## Current design (v2, December 2026)
+
+The second pass changed three things: the actuator, the mount points, and a real gimbal joint with its own stress checks.
 
 | Requirement | Value |
 |---|---|
-| Gimbal angle / rate / acceleration, per axis | ±10° / 20 °/s / 30 °/s² |
-| Thrust | 2,000 lbf (8,896 N) |
-| Gimbaled mass, CG below gimbal | 20 lb (9.07 kg), 162.4 mm |
-| Gimbal to throat / nozzle exit | 279.7 mm / 378.7 mm |
-| Vehicle acceleration | 5 g |
-| Structure limit / minimum clearance | 350 mm from centerline / 3 mm |
-| Load margin / structural factor of safety | 1.5 / 1.5 on yield |
+| Gimbal range, per axis | ±7°, set by the gimbal joint's metal stops (7.48° min, 7.85° on axis) |
+| Gimbal rate / acceleration | 2 °/s / 3 °/s² |
+| Thrust | 2,000 lbf (8,896 N), 1.5× startup transient |
+| Gimbaled mass | 20 lb (9.07 kg) |
+| Envelope / minimum clearance | 342.9 mm from centerline / 3 mm |
+| Load uncertainty / structural factor of safety | 2.0 / 2.0 on yield |
+
+**Actuator.** Two DAIER LA03-12-A1 linear actuators (1,500 N continuous, 3,600 N peak, 100 mm stroke), mounted 90° apart. The rear pins sit 260 mm out and 40 mm above the gimbal; the chamber pins are 95.9 mm out and 248.1 mm below it. At those points the actuators can swing the engine ±12.25°, so the gimbal joint's stops, not the actuator stroke, set the range. The worst running force with margin is 1,039 N, under the 1,500 N continuous rating, and the actuators need 7.6 mm/s against a 10 mm/s maximum.
+
+**Gimbal joint.** A two-axis joint between the injector and the thrust stand: two 17-4PH H1150 yokes, a center block, and Ø16 mm 52100 dowel pins, bolted to the injector manifold bosses with six M6 bolts on each side. It is sized for a 20.3 kN forward limit load (thrust with startup transient plus both actuators stalled into the stop) and a 6.5 kN reverse load. Every check on the yokes, pins, block and bolts passes, with a minimum factor of safety of 3.25 on yield. Its metal stops engage at 7.48° per axis, before the actuators run out of travel. I'm also running topology optimization on the gimbal joint parts using these loads.
+
+**Open items.**
+
+- **Startup holding.** Holding the engine at neutral against the startup side load takes 3,864 N per actuator with margin, 7% more than the 3,600 N peak rating. The actuator needs a brake, or a holding rating confirmed by the manufacturer.
+- **Rod-end thread engagement.** The check on the chamber rod end's thread engagement is not yet closed.
+- **Load placeholders.** Bearing friction, thrust misalignment, startup side load and hose torque are still estimates (amber CONFIRM cells) until there is hardware to measure.
 
 <div class="fig-grid">
 <figure class="fig"><img src="/Portfolio/images/regen-tca-render.jpg" alt="Rendered thrust chamber assembly in copper with the injector on top and a TVC clevis bracket on the chamber wall" loading="lazy" /></figure>
 <figure class="fig"><img src="/Portfolio/images/regen-tca-back.jpg" alt="Thrust chamber assembly from the other side, with the second clevis bracket 90 degrees around the chamber and the SRL logo" loading="lazy" /></figure>
 </div>
 
-## Kinematics
+## First pass (v1): Tolomatic IMA33, fall 2026
+
+The rest of this page is the first full pass through the sizing chain, kept as the record of the method. It targeted ±10° per axis at 20 °/s on a single-stack Tolomatic IMA33-RN04, and reached +10.75° / −12.0° with every joint passing at a 9.0 kN design load. The v2 numbers above replace it.
+
+<div class="download-card">
+<p><strong>tvc-sizing.xlsx (v1)</strong>Seven tabs: Inputs, Geometry, Loads, Validation, CAD dims, Actuators, and my original hand work.</p>
+<a class="btn" href="/Portfolio/files/tvc/tvc-sizing.xlsx" download>Download v1 spreadsheet</a>
+</div>
+
+### Kinematics
 
 The model is planar, one gimbal axis at a time, with the origin at the gimbal pivot. The actuator's rear pin A is fixed to the thrust structure and its front pin P rides on the chamber, so gimbaling the chamber by θ rotates P about the pivot:
 
@@ -62,7 +84,7 @@ With the final pins at A = (250, 100) mm and P = (95.9, −200) mm, the actuator
 <figure class="fig fig--chart"><img src="/Portfolio/images/tvc/tvc-moment-arm.svg" alt="Moment arm rises from about 154 mm/rad at -15 degrees to 196 at +15; the smallest value inside the plus or minus 10 degree range is 161.8 mm/rad at -10 degrees" loading="lazy" /></figure>
 </div>
 
-## Gimbal torque and actuator force
+### Gimbal torque and actuator force
 
 Running torque at ±10° builds up from six terms. The total is 114.7 N·m, and the biggest single term is the one I know least about: the propellant hoses, which are a 50 N·m placeholder until we have line specs or a bend test.
 
@@ -74,7 +96,7 @@ Holding torque at startup is driven by a 10% side load at the nozzle exit: 336.9
 - **3.16 kN** holding force at startup
 - **66.3 mm/s** speed
 
-## Actuator selection
+### Actuator selection
 
 I screened 19 Tolomatic IMA configurations against those numbers. Force wasn't what eliminated most of them: every 3-stack and larger unit has a 152.4 mm minimum stroke, and this layout can only use about 84 mm before the actuator runs out of length between the pins. That left the three single-stack IMA33 variants, and I picked the RN04 because it has the most force of the three.
 
@@ -88,7 +110,7 @@ I screened 19 Tolomatic IMA configurations against those numbers. Force wasn't w
 
 The holding check uses peak force as a stand-in. IMA actuators are backdrivable, so the startup hit needs either the brake option or a holding rating confirmed with Tolomatic.
 
-## Layout: from hand calc to final mounts
+### Layout: from hand calc to final mounts
 
 The first pass was by hand, in the "Original work" tab: an actuator mount at (101.5, 100) and a chamber attach point at (75, −150), with the lengths checked at neutral and ±10° by plotting the points.
 
@@ -107,7 +129,7 @@ The final layout puts the rear pin at (250, 100) and the chamber pin at (95.9, �
 
 Clearance never runs out inside the travel window. The angle limit is the actuator's own stroke, which is the better failure mode: it is a hard stop I can see in the catalog, not a collision.
 
-## Joint design
+### Joint design
 
 The joints are sized to what the actuator can physically push, not just the predicted load: 1.5 × the actuator's 6,010 N peak, 9,015 N in total, split 4,508 N into each chamber lug. That way the joints stay below yield even if the controller drives into a hard stop at full current. Load path: printed GRCop-42 chamber lugs → Ø16 mm front pin → Tolomatic SRE spherical rod end → actuator → Ø12 mm rear pin → 6061-T6 tongue on the thrust structure.
 
@@ -117,7 +139,7 @@ The joints are sized to what the actuator can physically push, not just the pred
 
 The chamber lugs are checked at a hot yield of 130.2 MPa (186 MPa room-temperature GRCop-42 × a 0.7 temperature knockdown). The lowest margins sit at the rod end: its 10° tilt rating exactly matches the 10° gimbal angle, and its thread engagement. Lug root bending (*) is before the fillet's stress concentration, so it still needs FEA.
 
-## The spreadsheet, tab by tab
+### The v1 spreadsheet, tab by tab
 
 Open any tab to see it as it stands in the file.
 
@@ -129,7 +151,7 @@ Open any tab to see it as it stands in the file.
 <details class="sheet-tab"><summary><span>Dimensions for CAD</span><span class="tab-desc">The numbers that go into the model, with tolerances.</span></summary><div class="calc-scroll"><table><thead><tr><th>Feature</th><th>Value</th><th>Unit</th><th>Tolerance</th><th>Note</th></tr></thead><tbody><tr><td>Chamber pin center, radial from centerline</td><td>95.86</td><td>mm</td><td>±0.2</td><td>At neutral</td></tr><tr><td>Chamber pin center, axial from gimbal</td><td>-200</td><td>mm</td><td>±0.2</td><td>Negative = below gimbal</td></tr><tr><td>Rear pin center, radial from centerline</td><td>250</td><td>mm</td><td>±0.2</td><td></td></tr><tr><td>Rear pin center, axial from gimbal</td><td>100</td><td>mm</td><td>±0.2</td><td></td></tr><tr><td>Actuator stroke to order</td><td>80.39</td><td>mm</td><td>catalog</td><td>Round to an orderable stroke</td></tr><tr><td>Front pin hole diameter (both lugs)</td><td>16</td><td>mm</td><td>H7</td><td>Print undersize, line-ream both lugs in one setup after HIP</td></tr><tr><td>Lug thickness (each)</td><td>10</td><td>mm</td><td>±0.1</td><td></td></tr><tr><td>Gap between lugs</td><td>21</td><td>mm</td><td>+0.1 / 0</td><td>Machine faces; they clamp the rod end ball</td></tr><tr><td>Clevis overall width</td><td>41</td><td>mm</td><td>ref</td><td></td></tr><tr><td>Lug end radius (concentric with hole)</td><td>17</td><td>mm</td><td>±0.2</td><td></td></tr><tr><td>Lug width across hole</td><td>34</td><td>mm</td><td>±0.2</td><td></td></tr><tr><td>Pin center height above pad</td><td>30</td><td>mm</td><td>±0.1</td><td></td></tr><tr><td>Lug root length along chamber axis</td><td>43.50</td><td>mm</td><td>±0.2</td><td></td></tr><tr><td>Lug-to-pad fillet</td><td>4</td><td>mm</td><td>min</td><td></td></tr><tr><td>Pad thickness</td><td>1</td><td>mm</td><td>±0.2</td><td></td></tr><tr><td>Pad length along axis = root + 2 × fillet</td><td>51.50</td><td>mm</td><td>±0.2</td><td></td></tr><tr><td>Pad width = clevis width + 2 × 1 mm</td><td>43</td><td>mm</td><td>±0.2</td><td></td></tr><tr><td>Front pin: diameter × grip length</td><td>16 × 41.0</td><td>mm</td><td></td><td>A286 or 12.9 shoulder bolt</td></tr><tr><td>Rod end thread / min engagement</td><td>M12x1.25 / 12 mm</td><td></td><td></td><td>Plus jam nut</td></tr><tr><td>Rear pin diameter</td><td>12</td><td>mm</td><td>H7 hole</td><td></td></tr><tr><td>Rear tongue: thickness × width × end radius</td><td>15.5 × 22.0 × R11.0</td><td>mm</td><td></td><td></td></tr></tbody></table></div></details>
 <details class="sheet-tab"><summary><span>Actuator catalog</span><span class="tab-desc">19 Tolomatic IMA configurations screened against the required force, speed and stroke.</span></summary><div class="calc-scroll"><table><thead><tr><th>Model</th><th>Cont. kN</th><th>Peak kN</th><th>Max mm/s</th><th>Stroke range mm</th><th>Mass kg</th><th>Stroke fit</th><th>Overall</th></tr></thead><tbody><tr><td>IMA33-BN05 (1-stack)</td><td>1.620</td><td>4.450</td><td>305</td><td>76.2-457.2</td><td>6.100</td><td class="ok">OK</td><td class="ok">PASS</td></tr><tr><td>IMA33-RN04 (1-stack)</td><td>2</td><td>6.010</td><td>244</td><td>76.2-457.2</td><td>6.100</td><td class="ok">OK</td><td class="ok">PASS</td></tr><tr><td>IMA33-RN05 (1-stack)</td><td>1.560</td><td>4.670</td><td>305</td><td>76.2-457.2</td><td>6.100</td><td class="ok">OK</td><td class="ok">PASS</td></tr><tr><td>IMA33-BN05 (3-stack)</td><td>4</td><td>4.450</td><td>292</td><td>152.4-457.2</td><td>8.200</td><td class="bad">NO FIT</td><td class="bad">FAIL</td></tr><tr><td>IMA33-BN10 (3-stack)</td><td>2</td><td>4</td><td>584</td><td>152.4-457.2</td><td>8.200</td><td class="bad">NO FIT</td><td class="bad">FAIL</td></tr><tr><td>IMA33-RN04 (3-stack)</td><td>4.760</td><td>11.12</td><td>234</td><td>152.4-457.2</td><td>8.200</td><td class="bad">NO FIT</td><td class="bad">FAIL</td></tr><tr><td>IMA33-RN05 (3-stack)</td><td>3.780</td><td>11.34</td><td>292</td><td>152.4-457.2</td><td>8.200</td><td class="bad">NO FIT</td><td class="bad">FAIL</td></tr><tr><td>IMA33-RN10 (3-stack)</td><td>1.890</td><td>5.690</td><td>584</td><td>152.4-457.2</td><td>8.200</td><td class="bad">NO FIT</td><td class="bad">FAIL</td></tr><tr><td>IMA44-BN05 (3-stack)</td><td>7.780</td><td>10.45</td><td>267</td><td>152.4-457.2</td><td>16</td><td class="bad">NO FIT</td><td class="bad">FAIL</td></tr><tr><td>IMA44-BN10 (3-stack)</td><td>3.890</td><td>11.03</td><td>533</td><td>152.4-457.2</td><td>16</td><td class="bad">NO FIT</td><td class="bad">FAIL</td></tr><tr><td>IMA44-BN25 (3-stack)</td><td>1.560</td><td>4.670</td><td>1,334</td><td>152.4-457.2</td><td>16</td><td class="bad">NO FIT</td><td class="bad">FAIL</td></tr><tr><td>IMA44-RN04 (3-stack)</td><td>9.340</td><td>18.46</td><td>234</td><td>152.4-457.2</td><td>16</td><td class="bad">NO FIT</td><td class="bad">FAIL</td></tr><tr><td>IMA44-RN05 (3-stack)</td><td>7.340</td><td>17.13</td><td>292</td><td>152.4-457.2</td><td>16</td><td class="bad">NO FIT</td><td class="bad">FAIL</td></tr><tr><td>IMA44-RN10 (3-stack)</td><td>3.670</td><td>11.03</td><td>584</td><td>152.4-457.2</td><td>16</td><td class="bad">NO FIT</td><td class="bad">FAIL</td></tr><tr><td>IMA55-BN05 (3-stack)</td><td>13.12</td><td>17.39</td><td>167</td><td>152.4-457.2</td><td>30.50</td><td class="bad">NO FIT</td><td class="bad">FAIL</td></tr><tr><td>IMA55-BN10 (3-stack)</td><td>6.580</td><td>16.41</td><td>333</td><td>152.4-457.2</td><td>30.50</td><td class="bad">NO FIT</td><td class="bad">FAIL</td></tr><tr><td>IMA55-BN20 (3-stack)</td><td>3.280</td><td>8.230</td><td>667</td><td>152.4-457.2</td><td>30.50</td><td class="bad">NO FIT</td><td class="bad">FAIL</td></tr><tr><td>IMA55-RN05 (3-stack)</td><td>12.23</td><td>35.81</td><td>201</td><td>152.4-457.2</td><td>30.50</td><td class="bad">NO FIT</td><td class="bad">FAIL</td></tr><tr><td>IMA55-RN10 (3-stack)</td><td>6.140</td><td>17.93</td><td>399</td><td>152.4-457.2</td><td>30.50</td><td class="bad">NO FIT</td><td class="bad">FAIL</td></tr></tbody></table></div></details>
 
-## Open items
+### v1 open items
 
 - **Lug edge distance.** e/d is 1.06, below the 1.5 where the simple lug formulas hold, so the lug checks are optimistic until FEA or Bruhn's lug-efficiency curves confirm them.
 - **Rod end tilt.** The 10° tilt rating has zero margin against the 10° gimbal angle. The catalog tab already carries a Fluro GAXS12x1.25 with 13° of tilt and a 42 kN rating as the fallback.

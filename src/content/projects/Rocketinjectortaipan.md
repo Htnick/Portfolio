@@ -2,9 +2,9 @@
 title: "Taipan Liquid Rocket Engine"
 description: "Injector redesign and propellant transition from ethanol/N2O to RP-1/LOX for a 650 lbf liquid bipropellant rocket engine."
 date: "2025-08-01"
-status: "completed"
+status: "in-progress"
 tags: ["propulsion", "liquid rockets", "Python", "CEA"]
-image: "taipan-injector-plate-01.jpg"
+image: "taipan-injector-plate-v3.jpg"
 draft: false
 accent: "#d6524a"
 role: "Verified performance calculations, redesigned the injector plate, built the Python performance toolset, and helped migrate test stand software, on CU SRL's propulsion team"
@@ -21,6 +21,10 @@ The injector plate had to be redesigned around a fixed chamber pressure of 700 p
 <!-- Plain markdown can't reach import.meta.env.BASE_URL like the .astro
      pages can, so this path is hardcoded to the current /Portfolio/ base.
      If the repo or base path ever changes, update paths like this one. -->
+<figure style="margin: 1.75rem 0; border: 1px solid var(--line-500); background: var(--ink-800); padding: 0.4rem; line-height: 0;">
+  <img src="/Portfolio/images/taipan-injector-plate-v3.jpg" alt="Rendered RP-1/LOX Taipan injector plate in copper: bolt circle, concentric manifold grooves and the central ring of orifices" style="display: block; width: 100%; height: auto;" />
+</figure>
+<p class="mono" style="margin-top: 0.5rem; margin-bottom: 1.5rem; font-size: 0.72rem; text-transform: none; letter-spacing: 0.02em;"><span style="color: var(--redline-text); margin-right: 0.5rem; letter-spacing: 0.06em;">FIG. 01</span>REDESIGNED RP-1/LOX INJECTOR PLATE, RENDER</p>
 <figure style="margin: 1.75rem 0; border: 1px solid var(--line-500); background: var(--ink-800); padding: 0.4rem; line-height: 0;">
   <img src="/Portfolio/images/taipan-injector-plate-02.jpg" alt="CAD render of the Taipan injector plate, angled detail view showing the impinging orifice pattern" style="display: block; width: 100%; height: auto;" />
 </figure>
@@ -194,8 +198,8 @@ Mass Flow Rates:
 
 ## Test stand software migration
 
-Helped migrate the test stand software from Rust to C++ and wrote supporting scripts to keep the embedded systems running smoothly ahead of the upcoming hot fire.
+Helped migrate the test stand software from Rust to C and wrote supporting scripts to keep the embedded systems running smoothly ahead of the upcoming hot fire.
 
 ## Outcome
 
-The redesigned injector, the RP-1/LOX propellant transition, and the migrated C++ test stand software are complete and ready, with a hot fire test planned.
+The redesigned injector, the RP-1/LOX propellant transition, and the test stand software rewrite in C are done. Taipan has not been hot-fired yet; the hot fire is the next step once the DIABLO test-stand DAQ is running.
