@@ -1,0 +1,131 @@
+---
+// Full-width "mission" rows for propulsion projects (F2 telemetry theme).
+// Used on the homepage and the Projects page; the data is in
+// src/data/missions.ts.
+import { getCollection } from "astro:content";
+import { MISSIONS } from "../data/missions";
+
+const BASE = import.meta.env.BASE_URL;
+const img = (f: string) => `${BASE}images/${f}`;
+const allProjects = await getCollection("projects", ({ data }) => !data.draft);
+const missions = MISSIONS.map((m, i) => ({
+  ...m,
+  no: `M-${String(i + 1).padStart(2, "0")}`,
+  active: allProjects.find((p) => p.id === m.slug)?.data.status === "in-progress",
+  href: `${BASE}projects/${m.slug}/`,
+}));
+---
+
+<div class="mission-list">
+      {missions.map((m) => (
+        <a class="mission" href={m.href}>
+          <div class:list={["mission-media", { "mission-media--cutout": m.cutout }]}>
+            <img src={img(m.image)} alt={m.alt} loading="lazy" />
+            <span class="mission-no mono">{m.no}</span>
+          </div>
+          <div class="mission-body">
+            <span class:list={["mission-status mono", { active: m.active }]}>
+              ● {m.active ? "Active" : "Complete"} · {m.role}
+            </span>
+            <h3>{m.title} <span class="arrow">→</span></h3>
+            <p>{m.summary}</p>
+            <div class="phases">
+              {m.phases.map((ph) => (
+                <div class:list={["phase", `phase--${ph.state}`]}>
+                  <span class="phase-bar"></span>
+                  <span class="phase-label mono">{ph.label}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+          <dl class="mission-specs mono">
+            {m.specs.map(([k, v]) => (
+              <>
+                <dt>{k}</dt>
+                <dd>{v}</dd>
+              </>
+            ))}
+          </dl>
+        </a>
+      ))}
+    </div>
+
+<style>
+  .mono { font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.06em; }
+  .mission-list { border: 1px solid var(--line-500); border-top: none; }
+  .mission {
+    display: grid;
+    grid-template-columns: 300px minmax(0, 1fr) 260px;
+    background: var(--ink-800);
+    border-top: 1px solid var(--line-500);
+    color: inherit;
+    text-decoration: none;
+    transition: background 0.2s ease;
+  }
+  .mission:hover { background: #0d1520; }
+  .mission:hover h3 .arrow { transform: translateX(4px); }
+  .mission-media { position: relative; min-height: 230px; border-right: 1px solid var(--line-500); overflow: hidden; }
+  .mission-media img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: grayscale(1) contrast(1.15) brightness(0.8);
+  }
+  .mission-media--cutout { background: radial-gradient(circle at 50% 50%, #13202f, #070b12 72%); }
+  .mission-media--cutout img {
+    inset: 10px;
+    width: calc(100% - 20px);
+    height: calc(100% - 20px);
+    object-fit: contain;
+    filter: none;
+    transition: transform 0.5s ease;
+  }
+  .mission:hover .mission-media--cutout img { transform: scale(1.05); }
+  .mission-no {
+    position: absolute;
+    left: 0.75rem;
+    top: 0.65rem;
+    font-size: 0.65rem;
+    color: var(--redline);
+    background: rgba(5, 8, 13, 0.85);
+    padding: 0.2rem 0.45rem;
+  }
+  .mission-body { padding: 1.6rem 1.9rem; display: flex; flex-direction: column; gap: 0.6rem; min-width: 0; }
+  .mission-status { font-size: 0.68rem; color: var(--paper-dim); }
+  .mission-status.active { color: var(--redline); }
+  .mission h3 { margin: 0; font-size: 1.75rem; line-height: 1.15; }
+  .mission h3 .arrow { display: inline-block; color: var(--redline); transition: transform 0.2s ease; }
+  .mission p { margin: 0 0 0.9rem; font-size: 0.95rem; line-height: 1.55; color: var(--paper-dim); max-width: 40rem; }
+  .phases { display: flex; gap: 0.4rem; margin-top: auto; }
+  .phase { flex: 1; display: flex; flex-direction: column; gap: 0.45rem; }
+  .phase-bar { height: 4px; background: #24344a; }
+  .phase--done .phase-bar { background: var(--redline); }
+  .phase--now .phase-bar { background: repeating-linear-gradient(90deg, var(--redline) 0 6px, transparent 6px 10px); }
+  .phase-label { font-size: 0.62rem; color: #5a6b80; }
+  .phase--done .phase-label { color: var(--redline); }
+  .phase--now .phase-label { color: var(--paper); }
+  .mission-specs {
+    margin: 0;
+    padding: 1.6rem 1.5rem;
+    border-left: 1px solid var(--line-500);
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-content: start;
+    gap: 0.75rem;
+    font-size: 0.68rem;
+    color: var(--paper-dim);
+  }
+  .mission-specs dd { margin: 0; color: var(--paper); text-align: right; }
+  @media (max-width: 1000px) {
+    .mission { grid-template-columns: 220px minmax(0, 1fr); }
+    .mission-specs { grid-column: 1 / -1; border-left: none; border-top: 1px solid var(--line-500); grid-template-columns: repeat(4, auto 1fr); padding: 1rem 1.5rem; }
+  }
+  @media (max-width: 640px) {
+    .mission { grid-template-columns: 1fr; }
+    .mission-media { border-right: none; border-bottom: 1px solid var(--line-500); }
+    .mission-specs { grid-template-columns: 1fr auto; }
+  }
+
+</style>

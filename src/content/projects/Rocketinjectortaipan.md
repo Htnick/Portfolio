@@ -1,6 +1,6 @@
 ---
 title: "Taipan Liquid Rocket Engine"
-description: "Injector redesign and propellant transition from ethanol/N2O to RP-1/LOX for a 650lbf liquid bipropellant rocket engine."
+description: "Injector redesign and propellant transition from ethanol/N2O to RP-1/LOX for a 650 lbf liquid bipropellant rocket engine."
 date: "2025-08-01"
 status: "completed"
 tags: ["propulsion", "liquid rockets", "Python", "CEA"]
@@ -12,7 +12,7 @@ role: "Verified performance calculations, redesigned the injector plate, built t
 
 ## Overview
 
-Taipan is a 650lbf liquid bipropellant rocket engine developed by CU's Sounding Rocket Lab (CU SRL). I worked on the propulsion team verifying performance calculations, redesigning the injector plate, and building the Python toolset that supported the engine's transition from ethanol/N₂O to RP-1/LOX.
+Taipan is a 650 lbf liquid bipropellant rocket engine developed by CU's Sounding Rocket Lab (CU SRL). I worked on the propulsion team verifying performance calculations, redesigning the injector plate, and building the Python toolset that supported the engine's transition from ethanol/N₂O to RP-1/LOX.
 
 ## Injector plate redesign
 
@@ -30,7 +30,7 @@ The injector plate had to be redesigned around a fixed chamber pressure of 700 p
 - Verified performance calculations against analytical models to confirm the redesigned plate would deliver the expected thrust output.
 - Applied NASA's Chemical Equilibrium Analysis (CEA) in Python to run parametric trade studies across mixture ratio, chamber pressure, and expansion ratio, mapping how sensitive performance was to each variable before committing to a final geometry.
 
-## Propellant transition: ethanol/N₂O → RP-1/LOX (Keralox)
+## Propellant transition: ethanol/N₂O → RP-1/LOX (kerolox)
 
 The engine was originally designed around an ethanol/N₂O propellant combination. Moving to RP-1/LOX (kerolox) changed the combustion chemistry, density, and injection behavior enough that the injector and performance models needed to be re-validated rather than just re-scaled.
 
@@ -50,8 +50,7 @@ I built and maintained a set of Python scripts that CEA data and engine models f
 - **Sizing calculator:** takes target thrust, chamber pressure, and propellant combination as inputs and returns key sizing outputs (mass flow rate, orifice sizing, expected c* and Isp) used to check the injector redesign against requirements.
 
 ```python
-# Simplified structure of the Taipan sizing calculator.
-# Swap in your actual script here for the live version of this page.
+# Sizing calculator, built for Taipan. Shown here with inputs for the 2,000 lbf regen engine.
 
 """
 Rocket Engine Geometry Calculator

@@ -19,7 +19,7 @@
    page needs is covered without a typeface that is only used once.
    ========================================================================== */
 
-@import url('https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;0,8..60,700;1,8..60,400;1,8..60,500&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;0,8..60,700;1,8..60,400;1,8..60,500&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap');
 
 :root {
   --ink-900: #ffffff;
@@ -81,7 +81,7 @@ html {
 
 ::selection {
   background: var(--redline);
-  color: #fff;
+  color: var(--on-accent, #fff);
 }
 
 body {
@@ -234,7 +234,7 @@ a:focus-visible, button:focus-visible {
 }
 .site-nav a.nav-btn:hover,
 .site-nav a.nav-btn[aria-current="page"] {
-  color: #fff;
+  color: var(--on-accent, #fff);
   background: var(--redline);
   border-color: var(--redline);
 }
@@ -758,7 +758,7 @@ th {
 }
 
 .btn:hover {
-  color: #fff;
+  color: var(--on-accent, #fff);
   background: var(--redline);
   border-color: var(--redline);
 }
@@ -766,14 +766,14 @@ th {
 /* Primary CTA — solid red from the start, for the one action per page
    that matters most. */
 .btn-primary {
-  color: #fff;
+  color: var(--on-accent, #fff);
   background: var(--redline);
   border-color: var(--redline);
 }
 .btn-primary:hover {
   background: var(--redline-deep);
   border-color: var(--redline-deep);
-  color: #fff;
+  color: var(--on-accent, #fff);
 }
 
 /* Size modifier — a bigger, more prominent CTA (e.g. "Jump to gallery"). */
@@ -844,24 +844,41 @@ th {
    ========================================================================== */
 
 body.theme-gallery {
-  --ink-900: #0b0c0f;
-  --ink-800: #17191d;
-  --line-500: #34383f;
-  --line-500-soft: rgba(255, 255, 255, 0.035);
-  --paper: #edeef1;
-  --paper-dim: #949aa3;
-  --redline: #ff7a33;
-  --redline-dim: rgba(255, 122, 51, 0.15);
-  --redline-deep: #e8631c;
-  /* Already well above 4.5:1 against this theme's dark background, so
-     small text can use the same bright accent as everything else. */
+  /* F2 "mission cyan" palette: navy-black ground, cool blue-gray text,
+     one bright cyan accent. Text on a cyan fill uses --on-accent (the
+     ground color), since white on cyan fails contrast. */
+  --ink-900: #05080d;
+  --ink-800: #0a1018;
+  --line-500: #1a2535;
+  --line-500-soft: rgba(62, 230, 255, 0.04);
+  --paper: #e3edf7;
+  --paper-dim: #8a9bb0;
+  --redline: #3ee6ff;
+  --redline-dim: rgba(62, 230, 255, 0.12);
+  --redline-deep: #1fc8e6;
   --redline-text: var(--redline);
-  --panel-tint: #121316;
+  --on-accent: #05080d;
+  --panel-tint: #070b12;
+  --panel-tint-cool: #0a1018;
+  --nav-bg: #05080d;
+  --nav-border: #1a2535;
+  --nav-text: #b0bfd0;
+  /* Telemetry type: Inter for headings and stats, Space Mono for labels. */
+  --font-display: 'Inter', system-ui, sans-serif;
+  --font-stat: 'Inter', system-ui, sans-serif;
+  --font-serif: 'Inter', system-ui, sans-serif;
+  --font-mono: 'Space Mono', 'IBM Plex Mono', monospace;
   background-image: none;
+}
+body.theme-gallery h1,
+body.theme-gallery h2,
+body.theme-gallery h3 {
+  font-weight: 700;
+  letter-spacing: -0.02em;
 }
 
 body.theme-gallery::before {
-  background: radial-gradient(ellipse 1200px 640px at 50% -12%, rgba(255, 255, 255, 0.035), transparent 65%);
+  background: radial-gradient(ellipse 1200px 640px at 50% -12%, rgba(62, 230, 255, 0.05), transparent 65%);
 }
 
 /* Blueprint corner registration marks read as drafting-sheet chrome —

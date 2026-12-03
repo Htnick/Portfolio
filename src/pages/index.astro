@@ -1,263 +1,320 @@
 ---
 import Layout from "../layouts/Layout.astro";
-import "../styles/project-cards.css";
-import { getCollection } from "astro:content";
+import { heroSlides } from "../data/astro-page";
+import MissionList from "../components/MissionList.astro";
+import { MISSIONS } from "../data/missions";
 
-const allProjects = await getCollection("projects", ({ data }) => !data.draft);
+// Homepage in the F2 "telemetry" layout: a status ticker, a split hero
+// (intro + engine viewport), propulsion projects as full-width mission
+// rows (components/MissionList.astro, data in data/missions.ts), then the
+// astrophotography slider. Every figure here is taken from the project
+// pages; don't add one that isn't sourced there, and don't imply hardware
+// has been fired or flown when it hasn't.
 
-// Hand-picked showcase, in this order: the regeneratively cooled engine
-// (the headline project), the injector plate that feeds it, and the
-// Rokinon astro rig.
-const FEATURED_SLUGS = [
-  "regeneratively-cooled-engine",
-  "injector-plate-topology-optimization",
-  "rokinon-135mm-astro-rig",
-];
-const featured = FEATURED_SLUGS
-  .map((slug) => allProjects.find((p) => p.id === slug))
-  .filter((p) => p !== undefined);
-
-// The two halves of the hero. Every figure below is taken from the
-// project pages themselves — don't add one here that isn't sourced
-// there, and don't imply hardware has been fired or flown when it
-// hasn't. The regen engine is a design effort; Taipan has not been
-// hot fired.
-const DISCIPLINES = [
-  {
-    label: "Propulsion",
-    href: "projects/",
-    // A 4:3 crop of the standing-engine render, not regen-engine-hero.jpg —
-    // that one is the regen project's own card image and appears directly
-    // below, so using it here would show the same render twice.
-    image: "regen-engine-tile.jpg",
-    alt: "CAD render of the regeneratively cooled engine: injector and manifold on top, chamber body, and the nozzle below",
-    body:
-      "Combustion chamber sizing, injector plate design, and cooling analysis " +
-      "at CU Sounding Rocket Lab — a 2,000 lbf regeneratively cooled engine " +
-      "and a 650 lbf bipropellant engine.",
-    meta: "CU SRL · Liquids Team",
-  },
-  {
-    label: "Astrophotography",
-    href: "astrophotography/",
-    image: "veil-nebula.jpg",
-    alt: "The Veil Nebula, astrophotography by Henry Nickless",
-    body:
-      "Deep-sky images from my own rigs: a heavily modified 8-inch f/4 " +
-      "Newtonian and a 3D-printed 135mm lens rig.",
-    meta: "CarbonStar 200 · Rokinon 135mm",
-  },
-];
-
-const RESUME = "files/resume/Henry_Nickless_Resume.pdf";
 const BASE = import.meta.env.BASE_URL;
-const year = (d: string) => d.slice(0, 4);
+const RESUME = "files/resume/Henry_Nickless_Resume.pdf";
+const img = (f: string) => `${BASE}images/${f}`;
+
+const ASTRO_SLIDES = heroSlides.map((s) => ({
+  url: s.heroUrl ?? s.item!.url,
+  webpUrl: s.heroWebpUrl ?? s.item!.webpUrl,
+  label: s.item!.label,
+  date: s.item!.dateLabel,
+}));
 ---
 
 <Layout
   title="Henry Nickless"
-  description="Henry Nickless is an aerospace engineering student at CU Boulder designing liquid rocket injector plates and regeneratively cooled engines, and building 3D-printed telescope hardware for deep-sky astrophotography."
-  variant="gallery"
+  description="Henry Nickless is an aerospace engineering student at CU Boulder and a liquids Responsible Engineer at CU Sounding Rocket Lab, designing injectors and thrust vector control for a 2,000 lbf regeneratively cooled engine, and photographing the deep sky."
 >
-  <section class="home-hero">
-    <div class="home-hero-text">
-      <span class="eyebrow mono">// Aerospace Engineering, CU Boulder · Class of 2028</span>
-      <h1>Henry Nickless</h1>
-      <p class="hero-tagline">I take pictures of the night&nbsp;sky and build rocket engines.</p>
-      <p class="lede">
-        On the propulsion team at CU's Sounding Rocket Lab I size combustion
-        chambers and design injector plates, currently for a 2,000 lbf
-        regeneratively cooled engine. Off campus I print my own telescope
-        hardware and photograph the deep sky with it.
-      </p>
-      <div class="hero-actions">
-        <a class="btn btn-primary" href={`${BASE}projects/`}>View Projects</a>
-        <a class="btn" href={`${BASE}${RESUME}`} target="_blank" rel="noopener noreferrer">Résumé (PDF)</a>
-        <a class="btn" href="mailto:Henry.Nickless@Colorado.edu">Email Me</a>
-      </div>
-    </div>
-
-    <div class="home-hero-tiles">
-      {DISCIPLINES.map((d) => (
-        <a class="discipline" href={`${BASE}${d.href}`}>
-          <img src={`${BASE}images/${d.image}`} alt={d.alt} loading="eager" />
-          <div class="discipline-caption">
-            <span class="mono">{d.meta}</span>
-            <h2>{d.label} →</h2>
-            <p>{d.body}</p>
-          </div>
-        </a>
-      ))}
-    </div>
-  </section>
-
-  <div class="stat-row">
-    <div><strong>2,000</strong><span class="mono">lbf regen engine, in design</span></div>
-    <div><strong>650</strong><span class="mono">lbf Taipan bipropellant</span></div>
-    <div><strong>700</strong><span class="mono">psi chamber, RP-1 / LOX</span></div>
-    <div><strong>40</strong><span class="mono">deep-sky images</span></div>
+  <div class="ticker mono" aria-label="Status">
+    <span>● Ghost · 2,000 lbf · in design</span>
+    <span>TVC · +10.75° / −12.0°</span>
+    <span>Taipan · 700 psi · RP-1 / LOX</span>
+    <span>Obs log · 40 targets</span>
   </div>
 
-  <section class="home-section">
-    <div class="home-section-head">
-      <h2 class="mono">Selected Work</h2>
+  <section class="hero">
+    <div class="hero-intro">
+      <div>
+        <span class="eyebrow mono">// Aerospace Engineering, CU Boulder · Class of 2028</span>
+        <h1>Henry<br />Nickless</h1>
+      </div>
+      <p class="hero-lede">
+        Liquids Responsible Engineer at CU Sounding Rocket Lab. I own thrust
+        vector control on Ghost, our 2,000 lbf regeneratively cooled engine,
+        and I photograph the deep sky from Colorado.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#missions">View missions →</a>
+        <a class="btn" href={`${BASE}${RESUME}`} target="_blank" rel="noopener noreferrer">Résumé (PDF)</a>
+        <a class="btn" href="mailto:Henry.Nickless@Colorado.edu">Email</a>
+      </div>
+    </div>
+    <a class="viewport" href={`${BASE}projects/regeneratively-cooled-engine/`} aria-label="Ghost regen engine project">
+      <span class="vp-cross vp-cross--v" aria-hidden="true"></span>
+      <span class="vp-cross vp-cross--h" aria-hidden="true"></span>
+      <span class="vp-ring" aria-hidden="true"></span>
+      <img src={img("home/cut-nozzle.webp")} alt="Ghost thrust chamber and nozzle render" loading="eager" />
+      <span class="vp-label vp-tl mono">CAM 01 · Ghost TCA</span>
+      <span class="vp-label vp-tr mono">O/F 1.8<br />80% bell<br />RP-1 / LOX</span>
+      <span class="vp-label vp-bl mono">Outer Ø · throat 70.9 mm · exit 158 mm</span>
+    </a>
+  </section>
+
+  <section class="missions" id="missions">
+    <div class="section-head">
+      <h2 class="mono">// Missions · {MISSIONS.length} tracked</h2>
       <a class="mono" href={`${BASE}projects/`}>All projects →</a>
     </div>
-    <div class="proj-grid home-grid">
-      {featured.map((project) => (
-        <a class="proj-card" href={`${BASE}projects/${project.id}/`}>
-          <div class="proj-thumb">
-            {project.data.image && <img src={`${BASE}images/${project.data.image}`} alt="" loading="lazy" />}
-          </div>
-          <div class="proj-body">
-            <span class:list={["proj-meta mono", { live: project.data.status === "in-progress" }]}>
-              {project.data.status === "in-progress" ? "In progress" : "Complete"} · {year(project.data.date)}
-            </span>
-            <h3>{project.data.title}</h3>
-            <p>{project.data.description}</p>
-            {project.data.results && <p class="card-result">{project.data.results}</p>}
-            <div class="proj-tags">
-              {project.data.tags?.slice(0, 3).map((tag: string) => <span class="mono">{tag}</span>)}
-            </div>
-          </div>
-        </a>
+    <MissionList />
+  </section>
+
+  <section class="obs">
+    <div class="obs-text">
+      <span class="eyebrow mono">// Observation log</span>
+      <h2>I take pictures of the night sky<span class="accent">.</span></h2>
+      <p>
+        Every image here was shot from Colorado on my own rigs: a heavily
+        modified 8-inch f/4 Newtonian and a 3D-printed Rokinon 135mm setup.
+        Sequenced in NINA, processed in PixInsight.
+      </p>
+      <p class="mono obs-count">40 deep-sky targets and counting</p>
+      <a class="btn" href={`${BASE}astrophotography/`}>Open the gallery →</a>
+    </div>
+    <div class="obs-slider" aria-roledescription="carousel" aria-label="Astrophotography highlights">
+      {ASTRO_SLIDES.map((s, i) => (
+        <picture class:list={["obs-slide", { "is-active": i === 0 }]}>
+          {s.webpUrl && <source srcset={s.webpUrl} type="image/webp" />}
+          <img src={s.url} alt={s.label} loading={i === 0 ? "eager" : "lazy"} />
+        </picture>
       ))}
+      <span class="obs-cam mono">CAM 02 · Deep sky</span>
+      <div class="obs-caption">
+        {ASTRO_SLIDES.map((s, i) => (
+          <div class:list={["obs-caption-item", { "is-active": i === 0 }]}>
+            <strong>{s.label}</strong>
+            <span class="mono">{s.date ? `${s.date} · ` : ""}{String(i + 1).padStart(2, "0")} / {String(ASTRO_SLIDES.length).padStart(2, "0")}</span>
+          </div>
+        ))}
+      </div>
+      <div class="obs-controls">
+        {ASTRO_SLIDES.map((s, i) => (
+          <button type="button" class:list={["obs-dot", { "is-active": i === 0 }]} data-dot={i} aria-label={`Show ${s.label}`}></button>
+        ))}
+        <button type="button" class="obs-arrow" data-step="-1" aria-label="Previous image">‹</button>
+        <button type="button" class="obs-arrow obs-arrow--next" data-step="1" aria-label="Next image">›</button>
+      </div>
     </div>
   </section>
 
-  <section class="contact-bar">
-    <div>
-      <h2>Always happy to talk propulsion, optics, or anything in between.</h2>
-      <p class="mono">Fusion 360 · SolidWorks · Python · MATLAB · C++ · R · NASA CEA / RocketCEA · 3D printing &amp; CNC</p>
-    </div>
+  <section class="cta">
+    <h2 class="mono">Open to Summer 2027 propulsion roles<span class="accent">_</span></h2>
     <div class="hero-actions">
-      <a class="btn btn-primary" href="mailto:Henry.Nickless@Colorado.edu">Email Me</a>
+      <a class="btn btn-primary" href="mailto:Henry.Nickless@Colorado.edu">Henry.Nickless@Colorado.edu</a>
       <a class="btn" href="https://linkedin.com/in/henrynickless/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
-      <a class="btn" href={`${BASE}about/`}>About Me</a>
+      <a class="btn" href={`${BASE}about/`}>About me</a>
     </div>
   </section>
 </Layout>
 
-<style>
-  .home-hero {
-    display: grid;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    gap: 3rem;
-    align-items: center;
-    padding: 1rem 0 2.5rem;
+<script>
+  // Astro slider: cross-fades every 6 s, pauses on hover/focus, and stops
+  // auto-advancing once the visitor picks a slide themselves.
+  const root = document.querySelector<HTMLElement>(".obs-slider");
+  if (root) {
+    const slides = Array.from(root.querySelectorAll<HTMLElement>(".obs-slide"));
+    const captions = Array.from(root.querySelectorAll<HTMLElement>(".obs-caption-item"));
+    const dots = Array.from(root.querySelectorAll<HTMLButtonElement>(".obs-dot"));
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let current = 0;
+    let paused = false;
+    let timer: number | undefined;
+    const show = (i: number) => {
+      current = (i + slides.length) % slides.length;
+      [slides, captions, dots].forEach((list) =>
+        list.forEach((el, n) => el.classList.toggle("is-active", n === current)),
+      );
+    };
+    const stop = () => { if (timer !== undefined) window.clearInterval(timer); timer = undefined; };
+    const start = () => {
+      stop();
+      if (reduceMotion || slides.length < 2) return;
+      timer = window.setInterval(() => { if (!paused && !document.hidden) show(current + 1); }, 6000);
+    };
+    dots.forEach((d) => d.addEventListener("click", () => { show(Number(d.dataset.dot)); stop(); }));
+    root.querySelectorAll<HTMLButtonElement>(".obs-arrow").forEach((b) =>
+      b.addEventListener("click", () => { show(current + Number(b.dataset.step)); stop(); }),
+    );
+    root.addEventListener("mouseenter", () => (paused = true));
+    root.addEventListener("mouseleave", () => (paused = false));
+    root.addEventListener("focusin", () => (paused = true));
+    root.addEventListener("focusout", () => (paused = false));
+    start();
   }
-  @media (max-width: 960px) {
-    .home-hero { grid-template-columns: 1fr; gap: 2rem; }
-  }
-  .home-hero .eyebrow {
-    display: block;
-    color: var(--redline);
-    font-size: 0.75rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    margin-bottom: 0.6rem;
-  }
-  .home-hero h1 { margin: 0 0 0.6rem; font-size: clamp(2.6rem, 5.5vw, 4rem); line-height: 1.05; }
-  .hero-tagline {
-    font-family: var(--font-display);
-    font-size: clamp(1.3rem, 2.4vw, 1.7rem);
-    line-height: 1.3;
-    color: var(--paper);
-    max-width: 26ch;
-    margin: 0 0 1.1rem;
-  }
-  .home-hero .lede { color: var(--paper-dim); max-width: 52ch; margin: 0; }
-  .hero-actions { display: flex; gap: 0.75rem; margin-top: 1.5rem; flex-wrap: wrap; }
+</script>
 
-  .home-hero-tiles {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 1rem;
+<style>
+  .mono { font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.06em; }
+  .accent { color: var(--redline); }
+  .eyebrow { display: block; color: var(--redline); font-size: 0.75rem; }
+
+  .ticker {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 2.25rem;
+    margin: calc(-1 * var(--sheet-margin)) calc(-1 * var(--sheet-margin)) 0;
+    padding: 0.6rem var(--sheet-margin);
+    background: var(--redline);
+    color: var(--on-accent);
+    font-size: 0.7rem;
   }
-  @media (max-width: 560px) {
-    .home-hero-tiles { grid-template-columns: 1fr; }
+
+  .btn { font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.75rem; }
+  .hero-actions { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+
+  /* ---------- Hero ---------- */
+  .hero {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 0 calc(-1 * var(--sheet-margin));
+    border-bottom: 1px solid var(--line-500);
   }
-  .discipline {
+  .hero-intro {
+    flex: 1 1 480px;
+    padding: 4rem var(--sheet-margin);
+    border-right: 1px solid var(--line-500);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 2.5rem;
+  }
+  .hero h1 {
+    margin: 1.1rem 0 0;
+    font-size: clamp(3.4rem, 7vw, 6.5rem);
+    line-height: 0.92;
+    letter-spacing: -0.04em;
+  }
+  .hero-lede { margin: 0; font-size: 1.15rem; line-height: 1.6; color: var(--paper-dim); max-width: 34rem; }
+
+  .viewport {
+    flex: 1 1 560px;
     position: relative;
-    display: block;
-    aspect-ratio: 4 / 5;
+    min-height: 560px;
     overflow: hidden;
-    border: 1px solid var(--line-500);
-    background: #000;
-    text-decoration: none;
-    color: #fff;
+    display: block;
+    background: radial-gradient(circle at 50% 50%, #101a28, var(--ink-900) 70%);
   }
-  .discipline img {
+  @media (max-width: 640px) { .viewport { min-height: 360px; } }
+  .vp-cross { position: absolute; background: var(--line-500); }
+  .vp-cross--v { left: 50%; top: 0; bottom: 0; width: 1px; }
+  .vp-cross--h { top: 50%; left: 0; right: 0; height: 1px; }
+  .vp-ring {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 440px;
+    height: 440px;
+    max-width: 80%;
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%);
+    border: 1px dashed #24344a;
+    border-radius: 50%;
+  }
+  .viewport img {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: min(560px, 88%);
+    transform: translate(-50%, -50%);
+    transition: transform 0.6s ease;
+  }
+  .viewport:hover img { transform: translate(-50%, -50%) scale(1.04); }
+  .vp-label { position: absolute; font-size: 0.68rem; color: var(--paper-dim); line-height: 1.7; }
+  .vp-tl { left: 1.4rem; top: 1.2rem; color: var(--redline); }
+  .vp-tr { right: 1.4rem; top: 1.2rem; text-align: right; }
+  .vp-bl { left: 1.4rem; bottom: 1.2rem; }
+
+  /* ---------- Missions ---------- */
+  .section-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.2rem; }
+  .section-head h2 { margin: 0; font-size: 0.78rem; font-weight: 400; color: var(--paper-dim); letter-spacing: 0.06em; }
+  .section-head a { font-size: 0.75rem; text-decoration: none; }
+  .missions { padding-top: 4rem; }
+  .mission-list { border: 1px solid var(--line-500); border-top: none; }
+  .mission {
+    display: grid;
+    grid-template-columns: 300px minmax(0, 1fr) 260px;
+    background: var(--ink-800);
+    border-top: 1px solid var(--line-500);
+    color: inherit;
+    text-decoration: none;
+    transition: background 0.2s ease;
+  }
+  .mission:hover { background: #0d1520; }
+  .mission:hover h3 .arrow { transform: translateX(4px); }
+  .mission-media { position: relative; min-height: 230px; border-right: 1px solid var(--line-500); overflow: hidden; }
+  .mission-media img {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
     object-fit: cover;
+    filter: grayscale(1) contrast(1.15) brightness(0.8);
+  }
+  .mission-media--cutout { background: radial-gradient(circle at 50% 50%, #13202f, #070b12 72%); }
+  .mission-media--cutout img {
+    inset: 10px;
+    width: calc(100% - 20px);
+    height: calc(100% - 20px);
+    object-fit: contain;
+    filter: none;
     transition: transform 0.5s ease;
   }
-  .discipline:hover img { transform: scale(1.04); }
-  .discipline:hover { border-color: var(--redline); }
-  .discipline-caption {
+  .mission:hover .mission-media--cutout img { transform: scale(1.05); }
+  .mission-no {
     position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    padding: 3.5rem 1.1rem 1.1rem;
-    background: linear-gradient(to top, rgba(5, 6, 9, 0.92), rgba(5, 6, 9, 0.55) 60%, transparent);
+    left: 0.75rem;
+    top: 0.65rem;
+  olute;
+    left: 1.2rem;
+    top: 1rem;
+    z-index: 2;
+    font-size: 0.68rem;
+    color: var(--redline);
+    background: rgba(5, 8, 13, 0.8);
+    padding: 0.25rem 0.5rem;
   }
-  .discipline-caption span { font-size: 0.66rem; letter-spacing: 0.08em; text-transform: uppercase; color: #c9c4bc; }
-  .discipline-caption h2 { margin: 0.2rem 0 0.35rem; font-size: 1.45rem; color: #fff; }
-  .discipline:hover .discipline-caption h2 { color: var(--redline); }
-  .discipline-caption p { margin: 0; font-size: 0.85rem; line-height: 1.45; color: #d6d2cb; }
-
-  .stat-row {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    border-top: 1px solid var(--line-500);
-    border-bottom: 1px solid var(--line-500);
-    margin-bottom: 2.75rem;
+  .obs-caption { position: absolute; left: 1.5rem; bottom: 1.4rem; right: 16rem; z-index: 2; min-height: 3.2rem; }
+  .obs-caption-item { position: absolute; left: 0; bottom: 0; opacity: 0; transition: opacity 0.8s ease; }
+  .obs-caption-item.is-active { opacity: 1; }
+  .obs-caption-item strong { display: block; font-size: 1.5rem; }
+  .obs-caption-item span { font-size: 0.68rem; color: var(--paper-dim); }
+  .obs-controls { position: absolute; right: 1.2rem; bottom: 1.3rem; z-index: 2; display: flex; gap: 0.45rem; align-items: center; }
+  .obs-dot { width: 10px; height: 10px; padding: 0; border: none; background: #41566f; cursor: pointer; }
+  .obs-dot.is-active { background: var(--redline); }
+  .obs-arrow {
+    width: 44px;
+    height: 44px;
+    margin-left: 0.3rem;
+    border: 1px solid #33465f;
+    background: rgba(5, 8, 13, 0.8);
+    color: var(--paper);
+    font-size: 1.1rem;
+    cursor: pointer;
   }
-  @media (max-width: 700px) { .stat-row { grid-template-columns: repeat(2, 1fr); } }
-  .stat-row div {
-    display: flex;
-    flex-direction: column;
-    gap: 0.2rem;
-    padding: 1.1rem 1rem;
-    border-left: 1px solid var(--line-500);
-  }
-  .stat-row div:first-child { border-left: none; padding-left: 0; }
-  .stat-row strong { font-family: var(--font-stat); font-size: 2rem; font-weight: 600; color: var(--redline); line-height: 1; }
-  .stat-row span { font-size: 0.68rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--paper-dim); }
-
-  .home-section { margin-bottom: 2.75rem; }
-  .home-section-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 1rem; }
-  .home-section-head h2 { margin: 0; font-size: 0.8rem; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--paper); }
-  .home-section-head a { font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--paper-dim); text-decoration: none; }
-  .home-section-head a:hover { color: var(--redline); }
-  .home-grid { grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); }
-
-  .card-result {
-    font-family: var(--font-mono);
-    font-size: 0.74rem;
-    line-height: 1.5;
-    color: var(--paper) !important;
-    border-left: 2px solid var(--redline);
-    padding-left: 0.7rem;
-    margin: 0;
-    -webkit-line-clamp: unset !important;
+  .obs-arrow--next { margin-left: 0; background: var(--redline); border-color: var(--redline); color: var(--on-accent); }
+  @media (max-width: 640px) {
+    .obs-caption { right: 1.5rem; bottom: 4.5rem; }
   }
 
-  .contact-bar {
+  /* ---------- CTA ---------- */
+  .cta {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 2rem;
+    gap: 1.5rem;
     flex-wrap: wrap;
-    border: 1px solid var(--line-500);
-    background: var(--ink-800);
-    padding: 1.5rem 1.75rem;
+    padding: 5rem 0 3rem;
   }
-  .contact-bar h2 { margin: 0 0 0.5rem; font-size: clamp(1.2rem, 2.2vw, 1.5rem); }
-  .contact-bar p { margin: 0; font-size: 0.72rem; color: var(--paper-dim); line-height: 1.7; max-width: 70ch; }
-  .contact-bar .hero-actions { margin-top: 0; }
+  .cta h2 { margin: 0; font-size: clamp(1.2rem, 2.2vw, 1.75rem); letter-spacing: 0.02em; }
 </style>

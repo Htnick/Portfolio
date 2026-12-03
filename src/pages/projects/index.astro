@@ -1,116 +1,109 @@
 ---
 import Layout from "../../layouts/Layout.astro";
+import MissionList from "../../components/MissionList.astro";
 import "../../styles/project-cards.css";
 import { getCollection } from "astro:content";
+import { MISSIONS } from "../../data/missions";
 
+// Projects page, F2 telemetry theme: propulsion work as the same mission
+// rows the homepage uses, then everything else (astro hardware, coursework,
+// research) as a compact grid, in-progress first and newest first.
 const BASE = import.meta.env.BASE_URL;
 const allProjects = await getCollection("projects", ({ data }) => !data.draft);
-const byDate = (a: any, b: any) => b.data.date.localeCompare(a.data.date);
-
-const groups = [
-  { id: "in-progress", label: "In Progress", items: allProjects.filter((p) => p.data.status === "in-progress").sort(byDate) },
-  { id: "completed", label: "Completed", items: allProjects.filter((p) => p.data.status === "completed").sort(byDate) },
-];
-
+const missionSlugs = new Set(MISSIONS.map((m) => m.slug));
+const others = allProjects
+  .filter((p) => !missionSlugs.has(p.id))
+  .sort((a, b) =>
+    a.data.status === b.data.status
+      ? b.data.date.localeCompare(a.data.date)
+      : a.data.status === "in-progress" ? -1 : 1,
+  );
+const inProgress = allProjects.filter((p) => p.data.status === "in-progress").length;
+const completed = allProjects.length - inProgress;
 const year = (d: string) => d.slice(0, 4);
 ---
 
 <Layout
   title="Projects | Henry Nickless"
   description="Rocket engines, telescopes, and the occasional glider: a running log of what Henry Nickless has been building."
-  variant="gallery"
 >
   <header class="proj-head">
     <div>
       <span class="eyebrow mono">// Index</span>
       <h1>Projects</h1>
       <p class="lede">
-        Rocket engines, telescopes, and the occasional glider: a running log
-        of what I've been building.
+        Rocket engines at CU Sounding Rocket Lab first, then telescopes,
+        coursework and the occasional glider.
       </p>
     </div>
-    <nav class="proj-jump mono" aria-label="Project groups">
-      {groups.map((g) => (
-        <a href={`#${g.id}`}>{g.label} <span>{g.items.length}</span></a>
-      ))}
-    </nav>
+    <dl class="proj-counts mono">
+      <div><dt>Total</dt><dd>{allProjects.length}</dd></div>
+      <div><dt>Active</dt><dd class="live">{inProgress}</dd></div>
+      <div><dt>Complete</dt><dd>{completed}</dd></div>
+    </dl>
   </header>
 
-  {groups.map((g) => (
-    <section class="proj-group" id={g.id}>
-      <h2 class="proj-group-title mono">{g.label}<span>{g.items.length}</span></h2>
-      <div class="proj-grid">
-        {g.items.map((project) => (
-          <a class="proj-card" href={`${BASE}projects/${project.id}/`}>
-            <div class="proj-thumb">
-              {project.data.image ? (
-                <img src={`${BASE}images/${project.data.image}`} alt="" loading="lazy" />
-              ) : (
-                <span class="proj-thumb-empty mono">{project.data.tags?.[0] ?? "project"}</span>
-              )}
+  <section class="proj-section" id="propulsion">
+    <div class="section-head">
+      <h2 class="mono">// Propulsion · CU SRL · {MISSIONS.length} missions</h2>
+    </div>
+    <MissionList />
+  </section>
+
+  <section class="proj-section" id="other">
+    <div class="section-head">
+      <h2 class="mono">// Other work · {others.length}</h2>
+    </div>
+    <div class="proj-grid">
+      {others.map((project) => (
+        <a class="proj-card" href={`${BASE}projects/${project.id}/`}>
+          <div class="proj-thumb">
+            {project.data.image ? (
+              <img src={`${BASE}images/${project.data.image}`} alt="" loading="lazy" />
+            ) : (
+              <span class="proj-thumb-empty mono">{project.data.tags?.[0] ?? "project"}</span>
+            )}
+          </div>
+          <div class="proj-body">
+            <span class:list={["proj-meta", { live: project.data.status === "in-progress" }]}>
+              ● {project.data.status === "in-progress" ? "Active" : "Complete"} · {year(project.data.date)}
+            </span>
+            <h3>{project.data.title}</h3>
+            <p>{project.data.description}</p>
+            <div class="proj-tags">
+              {project.data.tags?.slice(0, 3).map((tag: string) => (
+                <span>{tag}</span>
+              ))}
             </div>
-            <div class="proj-body">
-              <span class:list={["proj-meta mono", { live: g.id === "in-progress" }]}>
-                {g.id === "in-progress" ? "In progress" : "Complete"} · {year(project.data.date)}
-              </span>
-              <h3>{project.data.title}</h3>
-              <p>{project.data.description}</p>
-              <div class="proj-tags">
-                {project.data.tags?.slice(0, 3).map((tag: string) => (
-                  <span class="mono">{tag}</span>
-                ))}
-              </div>
-            </div>
-          </a>
-        ))}
-      </div>
-    </section>
-  ))}
+          </div>
+        </a>
+      ))}
+    </div>
+  </section>
 </Layout>
 
 <style>
+  .mono { font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.06em; }
   .proj-head {
     display: flex;
     justify-content: space-between;
     align-items: flex-end;
     gap: 2rem;
     flex-wrap: wrap;
-    padding: 0.5rem 0 1.75rem;
+    padding: 1.5rem 0 2.25rem;
     border-bottom: 1px solid var(--line-500);
-    margin-bottom: 2rem;
+    margin-bottom: 3rem;
   }
-  .proj-head .eyebrow {
-    display: block;
-    color: var(--redline);
-    font-size: 0.8rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    margin-bottom: 0.4rem;
-  }
-  .proj-head h1 { margin: 0 0 0.6rem; font-size: clamp(2.2rem, 4.5vw, 3.2rem); }
-  .proj-head .lede { margin: 0; max-width: 58ch; color: var(--paper-dim); }
-  .proj-jump { display: flex; gap: 0.5rem; font-size: 0.74rem; letter-spacing: 0.05em; text-transform: uppercase; }
-  .proj-jump a {
-    padding: 0.5rem 0.85rem;
-    border: 1px solid var(--line-500);
-    color: var(--paper-dim);
-    text-decoration: none;
-  }
-  .proj-jump a:hover { border-color: var(--redline); color: var(--paper); }
-  .proj-jump span { color: var(--redline); margin-left: 0.35rem; }
-
-  .proj-group { margin: 0 0 3rem; scroll-margin-top: 1.5rem; }
-  .proj-group-title {
-    display: flex;
-    align-items: baseline;
-    gap: 0.6rem;
-    font-size: 0.8rem;
-    font-weight: 500;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--paper);
-    margin: 0 0 1rem;
-  }
-  .proj-group-title span { color: var(--paper-dim); }
-
+  .proj-head .eyebrow { display: block; color: var(--redline); font-size: 0.75rem; margin-bottom: 0.6rem; }
+  .proj-head h1 { margin: 0 0 0.8rem; font-size: clamp(2.8rem, 6vw, 5rem); line-height: 0.95; letter-spacing: -0.04em; }
+  .proj-head .lede { margin: 0; max-width: 52ch; color: var(--paper-dim); font-size: 1.05rem; }
+  .proj-counts { display: flex; margin: 0; border: 1px solid var(--line-500); }
+  .proj-counts div { padding: 0.8rem 1.3rem; border-left: 1px solid var(--line-500); }
+  .proj-counts div:first-child { border-left: none; }
+  .proj-counts dt { font-size: 0.62rem; color: var(--paper-dim); }
+  .proj-counts dd { margin: 0.2rem 0 0; font-family: var(--font-display); font-size: 1.9rem; font-weight: 700; text-transform: none; letter-spacing: -0.02em; }
+  .proj-counts dd.live { color: var(--redline); }
+  .proj-section { margin-bottom: 4rem; scroll-margin-top: 1.5rem; }
+  .section-head { margin-bottom: 1.2rem; }
+  .section-head h2 { margin: 0; font-size: 0.78rem; font-weight: 400; color: var(--paper-dim); letter-spacing: 0.06em; }
 </style>

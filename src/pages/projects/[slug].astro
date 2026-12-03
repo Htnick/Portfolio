@@ -53,7 +53,12 @@ function darkenForContrast(hex: string, targetRatio = 4.5) {
   return rgbToHex([r, g, b]);
 }
 
-const accentVars = entry.data.accent
+// The site now runs one dark F2 theme with a single cyan accent, so the
+// per-project accent override is switched off to keep every page on the
+// same palette. Set USE_PROJECT_ACCENTS to true to bring them back (the
+// darkening above was tuned for the old light theme).
+const USE_PROJECT_ACCENTS = false;
+const accentVars = USE_PROJECT_ACCENTS && entry.data.accent
   ? `--redline: ${entry.data.accent}; --redline-text: ${darkenForContrast(entry.data.accent)};`
   : undefined;
 ---
