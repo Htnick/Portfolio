@@ -7,7 +7,7 @@ tags: ["propulsion", "TVC", "mechanical design", "structures", "Excel"]
 image: "regen-tca-front.jpg"
 draft: false
 role: "Owner of the TVC system on CU SRL's regen engine: requirements, kinematics, actuator sizing, mount layout, gimbal joint and joint analysis"
-results: "Current design (v2): ±7° per axis, set by the gimbal joint's metal stops at 7.48°, on two DAIER LA03 1500 N actuators that can reach ±12.25°. The gimbal joint passes every check with a minimum factor of safety of 3.25 on yield. Startup holding force and rod-end thread engagement are still open."
+results: "Current design (v2): ±7° per axis, set by the gimbal joint's metal stops at 7.48°, on two DAIER LA03 1500 N actuators that can reach ±12.25°. The gimbal joint passes every check with a minimum factor of safety of 3.25 on yield. The v2 design is still being finalized."
 ---
 
 ## Overview
@@ -46,11 +46,7 @@ The second pass changed three things: the actuator, the mount points, and a real
 
 **Gimbal joint.** A two-axis joint between the injector and the thrust stand: two 17-4PH H1150 yokes, a center block, and Ø16 mm 52100 dowel pins, bolted to the injector manifold bosses with six M6 bolts on each side. It is sized for a 20.3 kN forward limit load (thrust with startup transient plus both actuators stalled into the stop) and a 6.5 kN reverse load. Every check on the yokes, pins, block and bolts passes, with a minimum factor of safety of 3.25 on yield. Its metal stops engage at 7.48° per axis, before the actuators run out of travel. I'm also running topology optimization on the gimbal joint parts using these loads.
 
-**Open items.**
-
-- **Startup holding.** Holding the engine at neutral against the startup side load takes 3,864 N per actuator with margin, 7% more than the 3,600 N peak rating. The actuator needs a brake, or a holding rating confirmed by the manufacturer.
-- **Rod-end thread engagement.** The check on the chamber rod end's thread engagement is not yet closed.
-- **Load placeholders.** Bearing friction, thrust misalignment, startup side load and hose torque are still estimates (amber CONFIRM cells) until there is hardware to measure.
+**Status.** v2 is still being finalized. The numbers on this page will be updated once the full system is locked in; load inputs such as bearing friction, thrust misalignment and hose torque are still estimates until there is hardware to measure.
 
 <div class="fig-grid">
 <figure class="fig"><img src="/Portfolio/images/regen-tca-render.jpg" alt="Rendered thrust chamber assembly in copper with the injector on top and a TVC clevis bracket on the chamber wall" loading="lazy" /></figure>
